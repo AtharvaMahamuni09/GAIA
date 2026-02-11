@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Professor Dashboard - GAIA Platform</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .assignment-card, .submission-card {
+            transition: transform 0.2s;
+            margin-bottom: 20px;
+        }
+        .assignment-card:hover, .submission-card:hover {
+            transform: translateY(-5px);
+        }
+        .stats-card {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .pass-badge { background-color: #28a745; }
+        .fail-badge { background-color: #dc3545; }
+        .action-buttons .btn { margin-right: 5px; margin-bottom: 5px; }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-robot"></i> GAIA Platform
+            </a>
+            <div class="navbar-nav ms-auto">
+                <span class="navbar-text me-3">
+                    <i class="fas fa-user-tie"></i> {{ user.email }}
+                </span>
+                <a class="btn btn-outline-light btn-sm" href="/logout">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <!-- Welcome Section -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="stats-card text-center">
+                    <h2><i class="fas fa-chalkboard-teacher"></i> Professor Dashboard</h2>
+                    <p class="mb-0">Create assignments, monitor submissions, and provide feedback</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Create Assignment Section -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0"><i class="fas fa-plus-circle"></i> Create New Assignment</h5>
+                    </div>
+                    <div class="card-body">
+                        <form action="/assignments/create" method="post">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="title" class="form-label">Assignment Title</label>
+                                        <input type="text" class="form-control" id="title" name="title" required 
+                                               placeholder="e.g., Midterm Exam, Chapter 1 Quiz">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="description" class="form-label">Description</label>
+                                        <textarea class="form-control" id="description" name="description" rows="3" 
+                                                  placeholder="Describe the assignment objectives and requirements..." required></textarea>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="assignment_type" class="form-label">Assignment Type</label>
+                                        <select class="form-select" id="assignment_type" name="assignment_type" required>
+                                            <option value="">Select type...</option>
+                                            <option value="mcq">Multiple Choice (MCQ)</option>
+                                            <option value="essay">Essay/Written Response</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="passing_grade" class="form-label">Passing Grade (%)</label>
+                                        <input type="number" class="form-control" id="passing_grade" name="passing_grade" 
+                                               value="60" min="0" max="100" required>
+                                    </div>
+                                    <div class="mb-3" id="questions_field" style="display: none;">
+                                        <label for="total_questions" class="form-label">Number of Questions</label>
+                                        <input type="number" class="form-control" id="total_questions" name="total_questions" 
+                                               value="5" min="1" max="50">
+                                    </div>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-success">
+                                <i class="fas fa-save"></i> Create Assignment
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Student Submissions -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0"><i class="fas fa-file-alt"></i> Student Submissions</h5>
+                    </div>
+                    <div class="card-body">
+                        {% if submissions %}
+                            <div class="table-responsive">
+                                <table class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>Student</th>
+                                            <th>Assignment</th>
+                                            <th>Type</th>
+                                            <th>Score</th>
+                                            <th>Result</th>
+                                            <th>Submitted</th>
+                                            <th>AI Feedback</th>
+                                            <th>Your Comments</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for submission in submissions %}
+                                        <tr>
+                                            <td>{{ submission.student_email }}</td>
+                                            <td>{{ submission.assignment_title }}</td>
+                                            <td>
+                                                <span class="badge {% if submission.assignment_type == 'mcq' %}bg-info{% else %}bg-warning{% endif %}">
+                                                    {{ submission.assignment_type|upper }}
+                                                </span>
+                                            </td>
+                                            <td>
+                                                {% if submission.assignment_type == 'mcq' %}
+                                                    {{ submission.mcq_correct }}/{{ submission.mcq_total }} ({{ submission.ai_grade }}%)
+                                                {% else %}
+                                                    {{ submission.ai_grade }}%
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                {% if submission.assignment_type == 'mcq' %}
+                                                    <span class="badge {% if submission.mcq_result == 'pass' %}pass-badge{% else %}fail-badge{% endif %}">
+                                                        {{ submission.mcq_result|upper }}
+                                                    </span>
+                                                {% else %}
+                                                    <span class="badge {% if submission.ai_grade >= 60 %}pass-badge{% else %}fail-badge{% endif %}">
+                                                        {{ 'PASS' if submission.ai_grade >= 60 else 'FAIL' }}
+                                                    </span>
+                                                {% endif %}
+                                            </td>
+                                            <td>{{ submission.formatted_date }}</td>
+                                            <td>
+                                                <span class="d-inline-block text-truncate" style="max-width: 150px;" 
+                                                      data-bs-toggle="tooltip" title="{{ submission.ai_feedback }}">
+                                                    {{ submission.ai_feedback }}
+                                                </span>
+                                            </td>
+                                            <td>
+                                                {% if submission.professor_comments %}
+                                                    <span class="d-inline-block text-truncate" style="max-width: 150px;" 
+                                                          data-bs-toggle="tooltip" title="{{ submission.professor_comments }}">
+                                                        {{ submission.professor_comments }}
+                                                    </span>
+                                                {% else %}
+                                                    <span class="text-muted">No comments</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                <button class="btn btn-sm btn-outline-primary" 
+                                                        data-bs-toggle="modal" 
+                                                        data-bs-target="#commentModal"
+                                                        data-submission-id="{{ submission.id }}"
+                                                        data-current-comments="{{ submission.professor_comments or '' }}">
+                                                    <i class="fas fa-comment"></i> Comment
+                                                </button>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        {% else %}
+                            <div class="text-center py-4">
+                                <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                                <p class="text-muted">No student submissions yet. Students will appear here when they submit assignments.</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Your Assignments -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header bg-secondary text-white">
+                        <h5 class="mb-0"><i class="fas fa-tasks"></i> Your Assignments</h5>
+                    </div>
+                    <div class="card-body">
+                        {% if assignments %}
+                            <div class="row">
+                                {% for assignment in assignments %}
+                                <div class="col-md-6 col-lg-4">
+                                    <div class="card assignment-card">
+                                        <div class="card-body">
+                                            <h5 class="card-title">{{ assignment.title }}</h5>
+                                            <p class="card-text text-muted small">{{ assignment.description[:100] }}{% if assignment.description|length > 100 %}...{% endif %}</p>
+                                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                                <span class="badge {% if assignment.assignment_type == 'mcq' %}bg-info{% else %}bg-warning{% endif %}">
+                                                    {{ assignment.assignment_type|upper }}
+                                                </span>
+                                                <small class="text-muted">
+                                                    {{ assignment.created_at[:10] }}
+                                                </small>
+                                            </div>
+                                            <div class="action-buttons">
+                                                <button class="btn btn-sm btn-outline-warning" 
+                                                        data-bs-toggle="modal" 
+                                                        data-bs-target="#editAssignmentModal"
+                                                        data-assignment-id="{{ assignment.id }}"
+                                                        data-title="{{ assignment.title }}"
+                                                        data-description="{{ assignment.description }}"
+                                                        data-type="{{ assignment.assignment_type }}"
+                                                        data-passing-grade="{{ assignment.passing_grade }}"
+                                                        data-total-questions="{{ assignment.total_questions }}">
+                                                    <i class="fas fa-edit"></i> Edit
+                                                </button>
+                                                <form action="/assignments/{{ assignment.id }}/delete" method="post" class="d-inline">
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger" 
+                                                            onclick="return confirm('Are you sure you want to delete this assignment?')">
+                                                        <i class="fas fa-trash"></i> Delete
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <div class="text-center py-4">
+                                <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                                <p class="text-muted">No assignments created yet. Create your first assignment above!</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Comment Modal -->
+    <div class="modal fade" id="commentModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Add Professor Comments</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <form id="commentForm" method="post">
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label for="professor_comments" class="form-label">Your Comments</label>
+                            <textarea class="form-control" id="professor_comments" name="professor_comments" 
+                                      rows="4" placeholder="Provide feedback and comments to the student..."></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Save Comments</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Assignment Modal -->
+    <div class="modal fade" id="editAssignmentModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Edit Assignment</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <form id="editAssignmentForm" method="post">
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label for="edit_title" class="form-label">Assignment Title</label>
+                            <input type="text" class="form-control" id="edit_title" name="title" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="edit_description" class="form-label">Description</label>
+                            <textarea class="form-control" id="edit_description" name="description" rows="3" required></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label for="edit_assignment_type" class="form-label">Assignment Type</label>
+                            <select class="form-select" id="edit_assignment_type" name="assignment_type" required>
+                                <option value="mcq">Multiple Choice (MCQ)</option>
+                                <option value="essay">Essay/Written Response</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="edit_passing_grade" class="form-label">Passing Grade (%)</label>
+                            <input type="number" class="form-control" id="edit_passing_grade" name="passing_grade" 
+                                   min="0" max="100" required>
+                        </div>
+                        <div class="mb-3" id="edit_questions_field">
+                            <label for="edit_total_questions" class="form-label">Number of Questions</label>
+                            <input type="number" class="form-control" id="edit_total_questions" name="total_questions" 
+                                   min="1" max="50">
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Update Assignment</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Show/hide questions field based on assignment type
+        document.getElementById('assignment_type').addEventListener('change', function() {
+            const questionsField = document.getElementById('questions_field');
+            if (this.value === 'mcq') {
+                questionsField.style.display = 'block';
+            } else {
+                questionsField.style.display = 'none';
+            }
+        });
+
+        // Comment Modal
+        const commentModal = document.getElementById('commentModal');
+        commentModal.addEventListener('show.bs.modal', function (event) {
+            const button = event.relatedTarget;
+            const submissionId = button.getAttribute('data-submission-id');
+            const currentComments = button.getAttribute('data-current-comments');
+            
+            const form = document.getElementById('commentForm');
+            form.action = `/submissions/${submissionId}/comment`;
+            document.getElementById('professor_comments').value = currentComments;
+        });
+
+        // Edit Assignment Modal
+        const editModal = document.getElementById('editAssignmentModal');
+        editModal.addEventListener('show.bs.modal', function (event) {
+            const button = event.relatedTarget;
+            const assignmentId = button.getAttribute('data-assignment-id');
+            const title = button.getAttribute('data-title');
+            const description = button.getAttribute('data-description');
+            const type = button.getAttribute('data-type');
+            const passingGrade = button.getAttribute('data-passing-grade');
+            const totalQuestions = button.getAttribute('data-total-questions');
+            
+            const form = document.getElementById('editAssignmentForm');
+            form.action = `/assignments/${assignmentId}/update`;
+            
+            document.getElementById('edit_title').value = title;
+            document.getElementById('edit_description').value = description;
+            document.getElementById('edit_assignment_type').value = type;
+            document.getElementById('edit_passing_grade').value = passingGrade;
+            document.getElementById('edit_total_questions').value = totalQuestions;
+            
+            // Show/hide questions field
+            const questionsField = document.getElementById('edit_questions_field');
+            if (type === 'mcq') {
+                questionsField.style.display = 'block';
+            } else {
+                questionsField.style.display = 'none';
+            }
+        });
+
+        // Show/hide questions field in edit modal
+        document.getElementById('edit_assignment_type').addEventListener('change', function() {
+            const questionsField = document.getElementById('edit_questions_field');
+            if (this.value === 'mcq') {
+                questionsField.style.display = 'block';
+            } else {
+                questionsField.style.display = 'none';
+            }
+        });
+
+        // Initialize tooltips
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+        var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl)
+        });
+    </script>
+</body>
+</html>

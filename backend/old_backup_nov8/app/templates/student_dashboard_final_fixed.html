@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard - GAIA AI Platform</title>
+    <style>
+        /* Your existing CSS styles */
+        .submitted-assignment {
+            opacity: 0.7;
+            background: #f8f9fa;
+            border-left: 5px solid #95a5a6;
+        }
+        
+        .badge {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 10px;
+            margin-left: 10px;
+            font-weight: bold;
+            color: white;
+        }
+        
+        .badge-new {
+            background: #3498db;
+        }
+        
+        .badge-submitted {
+            background: #27ae60;
+        }
+        
+        .completed-message {
+            text-align: center;
+            padding: 40px;
+            background: linear-gradient(45deg, #d4edda, #c3e6cb);
+            border-radius: 12px;
+            margin: 20px 0;
+        }
+        
+        .completed-message h3 {
+            color: #155724;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Your existing sidebar and header -->
+
+        <!-- Available Assignments Section -->
+        <div class="section">
+            <div class="section-header">
+                <h2>📝 Available Assignments</h2>
+            </div>
+            <div class="section-content">
+                {% set new_assignments_count = 0 %}
+                {% set submitted_assignments_count = 0 %}
+                
+                {% for assignment in assignments %}
+                    {% set submitted = submissions|selectattr("assignment_id", "equalto", assignment.id)|list %}
+                    {% set is_submitted = submitted|length > 0 %}
+                    
+                    <!-- Show assignment if NOT submitted OR if resubmission is allowed -->
+                    {% if not is_submitted %}
+                        {% set new_assignments_count = new_assignments_count + 1 %}
+                        
+                        <div class="assignment-item">
+                            <div class="assignment-header">
+                                <div class="assignment-title">
+                                    {{ assignment.title }}
+                                    <span class="badge badge-new">NEW</span>
+                                </div>
+                                <div class="assignment-type">{{ assignment.assignment_type | upper }}</div>
+                            </div>
+                            
+                            <div class="assignment-description">
+                                {{ assignment.description }}
+                            </div>
+                            
+                            <div class="assignment-meta">
+                                <span>🎯 Passing Grade: {{ assignment.passing_grade }}%</span>
+                                <span>❓ Questions: {{ assignment.total_questions or 5 }}</span>
+                                <span>📅 Created: {{ assignment.created_at[:10] if assignment.created_at else 'Recently' }}</span>
+                            </div>
+
+                            {% if assignment.assignment_type == 'mcq' %}
+                                <div class="mcq-test">
+                                    <div class="professor-custom">
+                                        <strong>🎯 Professor's Custom Test</strong><br>
+                                        Total Questions: {{ assignment.total_questions or 5 }} | Passing Score: {{ assignment.passing_grade }}%
+                                    </div>
+
+                                    <form action="/assignments/{{ assignment.id }}/submit-mcq" method="post" id="mcq-form-{{ assignment.id }}">
+                                        <h3 style="color: #2c3e50; margin-bottom: 20px;">📋 Test Questions:</h3>
+                                        
+                                        <!-- Question 1 -->
+                                        <div class="mcq-question">
+                                            <p>1. What is the capital of France?</p>
+                                            <div class="mcq-options">
+                                                <label class="mcq-option">
+                                                    <input type="radio" name="q_1" value="A" required>
+                                                    <span>A) Paris</span>
+                                                </label>
+                                                <label class="mcq-option">
+                                                    <input type="radio" name="q_1" value="B">
+                                                    <span>B) London</span>
+                                                </label>
+                                                <label class="mcq-option">
+                                                    <input type="radio" name="q_1" value="C">
+                                                    <span>C) Berlin</span>
+                                                </label>
+                                                <label class="mcq-option">
+                                                    <input type="radio" name="q_1" value="D">
+                                                    <span>D) Madrid</span>
+                                                </label>
+                                            </div>
+                                        </div>
+
+                                        <!-- Add more questions as needed -->
+
+                                        <button type="submit" class="submit-btn" id="submit-btn-{{ assignment.id }}">
+                                            🚀 Submit MCQ Test
+                                        </button>
+                                    </form>
+                                </div>
+                            {% else %}
+                                <!-- Essay Form -->
+                                <form action="/assignments/{{ assignment.id }}/submit" method="post">
+                                    <textarea name="answers" placeholder="✍️ Write your essay answer here..." required 
+                                              style="width: 100%; height: 150px; padding: 15px; border: 2px solid #e1e8ed; border-radius: 8px; margin: 15px 0; font-size: 14px; resize: vertical;"></textarea>
+                                    <button type="submit" class="submit-btn">📝 Submit Essay</button>
+                                </form>
+                            {% endif %}
+                        </div>
+                    {% else %}
+                        {% set submitted_assignments_count = submitted_assignments_count + 1 %}
+                    {% endif %}
+                {% endfor %}
+
+                {% if new_assignments_count == 0 %}
+                    <div class="completed-message">
+                        <h3>🎉 All Caught Up!</h3>
+                        <p>You have submitted all available assignments.</p>
+                        <p>New assignments will appear here when your professor creates them.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- My Submissions Section -->
+        <div class="section">
+            <div class="section-header">
+                <h2>📊 My Submissions ({{ submissions|length }})</h2>
+            </div>
+            <div class="section-content">
+                {% if submissions %}
+                    {% for submission in submissions %}
+                    <div class="submission-item">
+                        <div class="assignment-header">
+                            <div class="assignment-title">{{ submission.assignment_title }}</div>
+                            <div class="assignment-type">
+                                {% if submission.mcq_total > 0 %}
+                                    MCQ: {{ submission.mcq_correct }}/{{ submission.mcq_total }}
+                                {% else %}
+                                    ESSAY
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="assignment-meta">
+                            <span>
+                                {% if submission.mcq_total > 0 %}
+                                    🎯 Score: {{ submission.mcq_correct }}/{{ submission.mcq_total }} 
+                                    ({{ submission.ai_grade }}%)
+                                {% else %}
+                                    📝 Grade: {{ submission.ai_grade }}%
+                                {% endif %}
+                            </span>
+                            <span>⏰ Submitted: {{ submission.formatted_date }}</span>
+                        </div>
+
+                        {% if submission.mcq_total > 0 %}
+                        <div class="{% if submission.mcq_result == 'pass' %}grade-pass{% else %}grade-fail{% endif %}">
+                            🎯 Result: 
+                            {% if submission.mcq_result == 'pass' %}
+                                ✅ PASSED - Congratulations!
+                            {% else %}
+                                ❌ FAILED - Please try again
+                            {% endif %}
+                        </div>
+                        {% endif %}
+
+                        {% if submission.ai_feedback %}
+                        <div style="margin-top: 15px; padding: 15px; background: #e8f4fd; border-radius: 8px; border-left: 4px solid #3498db;">
+                            <strong>💡 AI Feedback:</strong> {{ submission.ai_feedback }}
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="no-data">
+                        <p style="font-size: 18px; margin-bottom: 10px;">No submissions yet.</p>
+                        <p>Complete an assignment to see your submissions here!</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</body>
+</html>

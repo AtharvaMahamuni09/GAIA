@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard - GAIA AI Platform</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 280px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 20px 0;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+        }
+
+        .sidebar-header {
+            padding: 0 20px 20px;
+            border-bottom: 2px solid #e1e8ed;
+            text-align: center;
+        }
+
+        .sidebar-header h1 {
+            font-size: 24px;
+            margin-bottom: 10px;
+            color: #2c3e50;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .user-info {
+            font-size: 14px;
+            color: #7f8c8d;
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            color: #2c3e50;
+            font-size: 32px;
+            font-weight: 700;
+        }
+
+        .logout-btn {
+            background: linear-gradient(45deg, #e74c3c, #c0392b);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: 600;
+            transition: transform 0.2s;
+        }
+
+        .logout-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .section {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            margin-bottom: 25px;
+            overflow: hidden;
+            transition: transform 0.2s;
+        }
+
+        .section:hover {
+            transform: translateY(-2px);
+        }
+
+        .section-header {
+            background: linear-gradient(45deg, #3498db, #2980b9);
+            padding: 20px;
+            color: white;
+        }
+
+        .section-header h2 {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .section-content {
+            padding: 25px;
+        }
+
+        .assignment-item {
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border-left: 5px solid #3498db;
+            transition: all 0.3s;
+        }
+
+        .assignment-item:hover {
+            background: #e8f4fd;
+            transform: translateX(5px);
+        }
+
+        .assignment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+
+        .assignment-title {
+            font-weight: 700;
+            color: #2c3e50;
+            font-size: 18px;
+        }
+
+        .assignment-type {
+            background: #9b59b6;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .assignment-description {
+            color: #7f8c8d;
+            margin-bottom: 15px;
+            font-size: 15px;
+        }
+
+        .assignment-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+            color: #7f8c8d;
+            margin-bottom: 15px;
+        }
+
+        .mcq-test {
+            margin-top: 20px;
+            padding: 20px;
+            background: #e8f4fd;
+            border-radius: 12px;
+            border: 2px dashed #3498db;
+        }
+
+        .professor-custom {
+            background: linear-gradient(45deg, #fff3cd, #ffeaa7);
+            border: 2px solid #ffd43b;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            color: #856404;
+        }
+
+        .mcq-question {
+            margin-bottom: 25px;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            border: 2px solid #e1e8ed;
+            transition: all 0.3s;
+        }
+
+        .mcq-question:hover {
+            border-color: #3498db;
+            box-shadow: 0 2px 8px rgba(52, 152, 219, 0.2);
+        }
+
+        .mcq-question p {
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #2c3e50;
+            font-size: 16px;
+            line-height: 1.5;
+        }
+
+        .mcq-options {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        .mcq-option {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border: 2px solid #e1e8ed;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .mcq-option:hover {
+            background: #e9ecef;
+            border-color: #3498db;
+            transform: translateX(5px);
+        }
+
+        .mcq-option.selected {
+            background: #d4edda;
+            border-color: #27ae60;
+        }
+
+        .mcq-option input {
+            margin-right: 15px;
+            transform: scale(1.3);
+        }
+
+        .submit-btn {
+            background: linear-gradient(45deg, #27ae60, #219653);
+            color: white;
+            border: none;
+            padding: 18px 30px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 700;
+            margin-top: 20px;
+            width: 100%;
+            transition: all 0.3s;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(39, 174, 96, 0.4);
+        }
+
+        .submit-btn:disabled {
+            background: #bdc3c7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .no-data {
+            text-align: center;
+            color: #7f8c8d;
+            padding: 50px;
+            font-style: italic;
+        }
+
+        .submission-item {
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            border-left: 5px solid #27ae60;
+            transition: all 0.3s;
+        }
+
+        .submission-item:hover {
+            background: #e8f5e8;
+            transform: translateX(5px);
+        }
+
+        .grade-pass {
+            color: #27ae60;
+            font-weight: bold;
+            font-size: 16px;
+            background: #d4edda;
+            padding: 8px 15px;
+            border-radius: 20px;
+            display: inline-block;
+            margin: 10px 0;
+        }
+
+        .grade-fail {
+            color: #e74c3c;
+            font-weight: bold;
+            font-size: 16px;
+            background: #f8d7da;
+            padding: 8px 15px;
+            border-radius: 20px;
+            display: inline-block;
+            margin: 10px 0;
+        }
+
+        .ai-status {
+            background: #e8f4fd;
+            border: 2px solid #3498db;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+            text-align: center;
+        }
+
+        .ai-status.active {
+            background: #d4edda;
+            border-color: #27ae60;
+        }
+
+        .ai-status.inactive {
+            background: #fff3cd;
+            border-color: #ffd43b;
+        }
+
+        .quick-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-card h3 {
+            font-size: 14px;
+            color: #7f8c8d;
+            margin-bottom: 10px;
+        }
+
+        .stat-card .number {
+            font-size: 32px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h1>🎓 GAIA AI</h1>
+                <div class="user-info">
+                    <strong>User:</strong> {{ user.email }}<br>
+                    <strong>Role:</strong> {{ user.role | title }}
+                </div>
+            </div>
+
+            <div style="padding: 20px;">
+                <div class="ai-status {% if ai_grader.client %}active{% else %}inactive{% endif %}">
+                    <strong>AI Grading:</strong> 
+                    {% if ai_grader.client %}
+                    <span style="color: #27ae60;">✅ ACTIVE</span>
+                    {% else %}
+                    <span style="color: #e67e22;">⚠️ SIMULATION</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="header">
+                <h1>🎯 Student Dashboard</h1>
+                <div class="user-menu">
+                    <span style="margin-right: 15px; color: #2c3e50;">Welcome, {{ user.email }}</span>
+                    <a href="/logout" class="logout-btn">🚪 Logout</a>
+                </div>
+            </div>
+
+            <!-- Quick Stats -->
+            <div class="quick-stats">
+                <div class="stat-card">
+                    <h3>Available Assignments</h3>
+                    <div class="number">{{ assignments|length }}</div>
+                </div>
+                <div class="stat-card">
+                    <h3>My Submissions</h3>
+                    <div class="number">{{ submissions|length }}</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Average Grade</h3>
+                    <div class="number">
+                        {% set total_grade = submissions|selectattr("ai_grade")|map(attribute="ai_grade")|list %}
+                        {% if total_grade %}
+                            {{ (total_grade|sum / total_grade|length)|round }}%
+                        {% else %}
+                            -
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <h3>Pass Rate</h3>
+                    <div class="number">
+                        {% set passed = submissions|selectattr("mcq_result", "equalto", "pass")|list %}
+                        {% if submissions %}
+                            {{ ((passed|length / submissions|length) * 100)|round }}%
+                        {% else %}
+                            -
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Available Assignments -->
+            <div class="section">
+                <div class="section-header">
+                    <h2>📝 Available Assignments</h2>
+                </div>
+                <div class="section-content">
+                    {% if assignments %}
+                        {% for assignment in assignments %}
+                        <div class="assignment-item">
+                            <div class="assignment-header">
+                                <div class="assignment-title">{{ assignment.title }}</div>
+                                <div class="assignment-type">{{ assignment.assignment_type | upper }}</div>
+                            </div>
+                            
+                            <div class="assignment-description">
+                                {{ assignment.description }}
+                            </div>
+                            
+                            <div class="assignment-meta">
+                                <span>🎯 Passing Grade: {{ assignment.passing_grade }}%</span>
+                                <span>❓ Questions: {{ assignment.total_questions or 5 }}</span>
+                                <span>📅 Created: {{ assignment.created_at[:10] if assignment.created_at else 'Recently' }}</span>
+                            </div>
+
+                            {% if assignment.assignment_type == 'mcq' %}
+                            <div class="mcq-test">
+                                <div class="professor-custom">
+                                    <strong>🎯 Professor's Custom Test</strong><br>
+                                    Total Questions: {{ assignment.total_questions or 5 }} | Passing Score: {{ assignment.passing_grade }}%
+                                </div>
+
+                                <form action="/assignments/{{ assignment.id }}/submit-mcq" method="post" id="mcq-form-{{ assignment.id }}">
+                                    <h3 style="color: #2c3e50; margin-bottom: 20px;">📋 Test Questions:</h3>
+                                    
+                                    <!-- Question 1 -->
+                                    <div class="mcq-question">
+                                        <p>1. What is the capital of France?</p>
+                                        <div class="mcq-options">
+                                            <label class="mcq-option">
+                                                <input type="radio" name="q_1" value="A" required>
+                                                <span>A) Paris</span>
+                                            </label>
+                                            <label class="mcq-option">
+                                                <input type="radio" name="q_1" value="B">
+                                                <span>B) London</span>
+                                            </label>
+                                            <label class="mcq-option">
+                                                <input type="radio" name="q_1" value="C">
+                                                <span>C) Berlin</span>
+                                            </label>
+                                            <label class="mcq-option">
+                                                <input type="radio" name="q_1" value="D">
+                                                <span>D) Madrid</span>
+                                            </label>
+                                        </div>
+                                    </div>
+
+                                    <!-- Question 2 -->
+                                    <div class="mcq-question">
+                                        <p>2. Which programming language is primarily used for web development?</p>
+                                        <div class="mcq-options">
+                                            <label class="mcq-option">
+                                                <input type="radio" name="q_2" value="A" required>
+                                                <span>A) JavaScript</span>
+                                            </label>
+                                            <label class="mcq-option">
+                                                <input type="radio" name="q_2" value="B">
+                                                <span>B) C++</span>
+                                            </label>
+                                            <label class="mcq-option">
+                                                <input type="radio" name="q_2" value="C">
+                                                <span>C) Java</span>
+                                            </label>
+                                            <label class="mcq-option">
+                                                <input type="radio" name="q_2" value="D">
+                                                <span>D) Python</span>
+                                            </label>
+                                        </div>
+                                    </div>
+
+                                    <!-- Question 3 -->
+                                    <div class="mcq-question">
+                                        <p>3. What does CPU stand for?</p>
+                                        <div class="mcq-options">
+                                            <label class="mcq-option">
+                                                <input type="radio" name="q_3" value="A" required>
+                                                <span>A) Central Processing Unit</span>
+                                            </label>
+                                            <label class="mcq-option">
+                                                <input type="radio" name="q_3" value="B">
+                                                <span>B) Computer Personal Unit</span>
+                                            </label>
+                                            <label class="mcq-option">
+                                                <input type="radio" name="q_3" value="C">
+                                                <span>C) Central Processor Unit</span>
+                                            </label>
+                                            <label class="mcq-option">
+                                                <input type="radio" name="q_3" value="D">
+                                                <span>D) Central Process Unit</span>
+                                            </label>
+                                        </div>
+                                    </div>
+
+                                    <!-- Question 4 -->
+                                    <div class="mcq-question">
+                                        <p>4. Which data structure uses LIFO (Last In First Out) principle?</p>
+                                        <div class="mcq-options">
+                                            <label class="mcq-option">
+                                                <input type="radio" name="q_4" value="A" required>
+                                                <span>A) Stack</span>
+                                            </label>
+                                            <label class="mcq-option">
+                                                <input type="radio" name="q_4" value="B">
+                                                <span>B) Queue</span>
+                                            </label>
+                                            <label class="mcq-option">
+                                                <input type="radio" name="q_4" value="C">
+                                                <span>C) Array</span>
+                                            </label>
+                                            <label class="mcq-option">
+                                                <input type="radio" name="q_4" value="D">
+                                                <span>D) Linked List</span>
+                                            </label>
+                                        </div>
+                                    </div>
+
+                                    <!-- Question 5 -->
+                                    <div class="mcq-question">
+                                        <p>5. What is the time complexity of binary search?</p>
+                                        <div class="mcq-options">
+                                            <label class="mcq-option">
+                                                <input type="radio" name="q_5" value="A" required>
+                                                <span>A) O(log n)</span>
+                                            </label>
+                                            <label class="mcq-option">
+                                                <input type="radio" name="q_5" value="B">
+                                                <span>B) O(n)</span>
+                                            </label>
+                                            <label class="mcq-option">
+                                                <input type="radio" name="q_5" value="C">
+                                                <span>C) O(n²)</span>
+                                            </label>
+                                            <label class="mcq-option">
+                                                <input type="radio" name="q_5" value="D">
+                                                <span>D) O(1)</span>
+                                            </label>
+                                        </div>
+                                    </div>
+
+                                    <button type="submit" class="submit-btn" id="submit-btn-{{ assignment.id }}">
+                                        🚀 Submit MCQ Test
+                                    </button>
+                                </form>
+                            </div>
+                            {% else %}
+                            <!-- Essay Form -->
+                            <form action="/assignments/{{ assignment.id }}/submit" method="post">
+                                <textarea name="answers" placeholder="✍️ Write your essay answer here..." required 
+                                          style="width: 100%; height: 150px; padding: 15px; border: 2px solid #e1e8ed; border-radius: 8px; margin: 15px 0; font-size: 14px; resize: vertical;"></textarea>
+                                <button type="submit" class="submit-btn">📝 Submit Essay</button>
+                            </form>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="no-data">
+                            <p style="font-size: 18px; margin-bottom: 10px;">No assignments available at the moment.</p>
+                            <p>Please check back later or contact your professor.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- My Submissions Section -->
+            <div class="section">
+                <div class="section-header">
+                    <h2>📊 My Submissions</h2>
+                </div>
+                <div class="section-content">
+                    {% if submissions %}
+                        {% for submission in submissions %}
+                        <div class="submission-item">
+                            <div class="assignment-header">
+                                <div class="assignment-title">{{ submission.assignment_title }}</div>
+                                <div class="assignment-type">
+                                    {% if submission.mcq_total > 0 %}
+                                        MCQ: {{ submission.mcq_correct }}/{{ submission.mcq_total }}
+                                    {% else %}
+                                        ESSAY
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <div class="assignment-meta">
+                                <span>
+                                    {% if submission.mcq_total > 0 %}
+                                        🎯 Score: {{ submission.mcq_correct }}/{{ submission.mcq_total }} 
+                                        ({{ submission.ai_grade }}%)
+                                    {% else %}
+                                        📝 Grade: {{ submission.ai_grade }}%
+                                    {% endif %}
+                                </span>
+                                <span>⏰ Submitted: {{ submission.formatted_date }}</span>
+                            </div>
+
+                            {% if submission.mcq_total > 0 %}
+                            <div class="{% if submission.mcq_result == 'pass' %}grade-pass{% else %}grade-fail{% endif %}">
+                                🎯 Result: 
+                                {% if submission.mcq_result == 'pass' %}
+                                    ✅ PASSED - Congratulations!
+                                {% else %}
+                                    ❌ FAILED - Please try again
+                                {% endif %}
+                            </div>
+                            {% endif %}
+
+                            {% if submission.ai_feedback %}
+                            <div style="margin-top: 15px; padding: 15px; background: #e8f4fd; border-radius: 8px; border-left: 4px solid #3498db;">
+                                <strong>💡 AI Feedback:</strong> {{ submission.ai_feedback }}
+                            </div>
+                            {% endif %}
+
+                            {% if submission.strengths and submission.strengths != '[]' and submission.strengths != '[""]' %}
+                            <div style="margin-top: 10px; padding: 12px; background: #d4edda; border-radius: 6px;">
+                                <strong>✅ Strengths:</strong> 
+                                {{ submission.strengths | replace('["', '') | replace('"]', '') | replace('", "', ', ') }}
+                            </div>
+                            {% endif %}
+
+                            {% if submission.improvements and submission.improvements != '[]' and submission.improvements != '[""]' %}
+                            <div style="margin-top: 10px; padding: 12px; background: #fff3cd; border-radius: 6px;">
+                                <strong>📈 Areas for Improvement:</strong> 
+                                {{ submission.improvements | replace('["', '') | replace('"]', '') | replace('", "', ', ') }}
+                            </div>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="no-data">
+                            <p style="font-size: 18px; margin-bottom: 10px;">No submissions yet.</p>
+                            <p>Complete an assignment to see your submissions here!</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Enhanced MCQ selection
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add click handlers for MCQ options
+            const mcqOptions = document.querySelectorAll('.mcq-option');
+            mcqOptions.forEach(option => {
+                option.addEventListener('click', function(e) {
+                    const radioInput = this.querySelector('input[type="radio"]');
+                    if (radioInput) {
+                        // Remove selected class from all options in this question
+                        const question = this.closest('.mcq-question');
+                        question.querySelectorAll('.mcq-option').forEach(opt => {
+                            opt.classList.remove('selected');
+                        });
+                        
+                        // Add selected class to current option
+                        this.classList.add('selected');
+                        radioInput.checked = true;
+                    }
+                });
+            });
+
+            // Form validation
+            const mcqForms = document.querySelectorAll('form[id^="mcq-form-"]');
+            mcqForms.forEach(form => {
+                form.addEventListener('submit', function(e) {
+                    const assignmentId = this.id.split('-')[2];
+                    const submitBtn = document.getElementById('submit-btn-' + assignmentId);
+                    
+                    // Check if all questions are answered
+                    const questions = this.querySelectorAll('.mcq-question');
+                    let allAnswered = true;
+                    
+                    questions.forEach((question, index) => {
+                        const answered = question.querySelector('input[type="radio"]:checked');
+                        if (!answered) {
+                            allAnswered = false;
+                            question.style.borderColor = '#e74c3c';
+                            question.style.background = '#f8d7da';
+                        } else {
+                            question.style.borderColor = '#e1e8ed';
+                            question.style.background = 'white';
+                        }
+                    });
+                    
+                    if (!allAnswered) {
+                        e.preventDefault();
+                        alert('❌ Please answer all questions before submitting.');
+                        return;
+                    }
+                    
+                    // Show loading state
+                    submitBtn.innerHTML = '🔄 AI is Grading Your Test...';
+                    submitBtn.disabled = true;
+                });
+            });
+        });
+
+        // Auto-refresh for new submissions
+        setInterval(() => {
+            console.log('Auto-refreshing dashboard...');
+        }, 30000);
+    </script>
+</body>
+</html>

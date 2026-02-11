@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GAIA - Student Dashboard</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: #f5f5f5;
+        }
+        .header {
+            background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 20px;
+        }
+        .logout-btn {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            float: right;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🎓 GAIA Student Dashboard</h1>
+        <button class="logout-btn" onclick="logout()">Logout</button>
+        <div id="user-info"></div>
+    </div>
+    
+    <div class="container">
+        <h2>Welcome to Your Dashboard</h2>
+        <div id="content">
+            <p>Loading student data...</p>
+        </div>
+    </div>
+
+    <script>
+        // Check if user is logged in
+        const token = localStorage.getItem('token');
+        const user = JSON.parse(localStorage.getItem('user') || '{}');
+        
+        if (!token || user.role !== 'student') {
+            window.location.href = '/login';
+        } else {
+            document.getElementById('user-info').innerHTML = `
+                <p>Welcome, ${user.name} (${user.email})</p>
+            `;
+            loadStudentData();
+        }
+
+        async function loadStudentData() {
+            try {
+                // Load courses
+                const coursesResponse = await fetch('/api/student/courses', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                if (coursesResponse.ok) {
+                    const courses = await coursesResponse.json();
+                    let coursesHtml = '<h3>Your Courses</h3>';
+                    if (courses.length > 0) {
+                        courses.forEach(course => {
+                            coursesHtml += `
+                                <div style="background: white; padding: 15px; margin: 10px 0; border-radius: 5px;">
+                                    <h4>${course.name} (${course.code})</h4>
+                                    <p>${course.description}</p>
+                                    <p><strong>Instructor:</strong> ${course.teacher_name}</p>
+                                </div>
+                            `;
+                        });
+                    } else {
+                        coursesHtml += '<p>No courses enrolled.</p>';
+                    }
+                    document.getElementById('content').innerHTML = coursesHtml;
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                document.getElementById('content').innerHTML = '<p>Error loading student data</p>';
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            window.location.href = '/login';
+        }
+    </script>
+</body>
+</html>

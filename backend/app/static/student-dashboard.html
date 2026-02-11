@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GAIA - Student Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #4361ee;
+            --secondary: #3a0ca3;
+            --accent: #7209b7;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --success: #4cc9f0;
+            --warning: #f72585;
+            --gray: #6c757d;
+            --light-gray: #e9ecef;
+        }
+
+        body {
+            background: linear-gradient(135deg, #4361ee, #3a0ca3);
+            color: var(--dark);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1400px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .app-container {
+            display: flex;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            min-height: 85vh;
+            max-height: 90vh;
+        }
+
+        .dashboard-screen {
+            flex: 1;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            background: white;
+            overflow-y: auto;
+        }
+
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--light-gray);
+            margin-bottom: 20px;
+        }
+
+        .dashboard-header h1 {
+            color: var(--primary);
+            font-size: 2rem;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            background: var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .dashboard-subtitle {
+            color: var(--secondary);
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .dashboard-content {
+            display: flex;
+            flex: 1;
+            gap: 20px;
+        }
+
+        .sidebar {
+            width: 250px;
+            background: var(--light-gray);
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        .sidebar ul {
+            list-style: none;
+        }
+
+        .sidebar li {
+            padding: 12px 15px;
+            margin-bottom: 8px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .sidebar li.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .sidebar li:hover:not(.active) {
+            background: #d8dee9;
+        }
+
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            overflow-y: auto;
+        }
+
+        .content-section {
+            display: none;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+            border-left: 4px solid var(--primary);
+        }
+
+        .card.overdue {
+            border-left-color: var(--warning);
+        }
+
+        .card-header {
+            padding: 15px;
+            background: var(--light-gray);
+            border-bottom: 1px solid #ddd;
+        }
+
+        .card-body {
+            padding: 15px;
+        }
+
+        .card-footer {
+            padding: 15px;
+            background: #f8f9fa;
+            border-top: 1px solid #ddd;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .status-badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .status-submitted {
+            background: var(--success);
+            color: white;
+        }
+
+        .status-pending {
+            background: var(--warning);
+            color: white;
+        }
+
+        .status-overdue {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .btn:hover {
+            background: var(--secondary);
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            background: var(--gray);
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .form-container {
+            background: var(--light);
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid var(--light-gray);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .table-container {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid var(--light-gray);
+        }
+
+        th {
+            background: var(--light-gray);
+            font-weight: 600;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .grade-excellent {
+            color: #28a745;
+            font-weight: 600;
+        }
+
+        .grade-good {
+            color: #20c997;
+            font-weight: 600;
+        }
+
+        .grade-average {
+            color: #ffc107;
+            font-weight: 600;
+        }
+
+        .grade-poor {
+            color: #fd7e14;
+            font-weight: 600;
+        }
+
+        .grade-fail {
+            color: #dc3545;
+            font-weight: 600;
+        }
+
+        .back-btn {
+            background: var(--gray);
+            margin-top: 20px;
+        }
+
+        .back-btn:hover {
+            background: #5a6268;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--gray);
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-content {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+            }
+            
+            .cards-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="app-container">
+            <!-- Student Dashboard Screen -->
+            <div class="dashboard-screen" id="dashboardScreen">
+                <div class="dashboard-header">
+                    <h1>GAIA Student Dashboard</h1>
+                    <div class="user-info">
+                        <div class="user-avatar">
+                            <i class="fas fa-user-graduate"></i>
+                        </div>
+                        <div>
+                            <div style="font-weight: 600;">Student User</div>
+                            <div style="font-size: 0.9rem; color: var(--gray);" id="studentEmail">student@gala.edu</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="dashboard-content">
+                    <div class="sidebar">
+                        <ul>
+                            <li class="nav-item active" data-target="assignments">My Assignments</li>
+                            <li class="nav-item" data-target="submissions">My Submissions</li>
+                            <li class="nav-item" data-target="grades">Grades & Feedback</li>
+                            <li class="nav-item" id="logoutBtn">Logout</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="main-content">
+                        <!-- My Assignments Section -->
+                        <div class="content-section active" id="assignments">
+                            <div class="dashboard-subtitle">My Assignments</div>
+                            <div class="cards-grid" id="assignmentsGrid">
+                                <!-- Assignments will be populated by JavaScript -->
+                            </div>
+                        </div>
+                        
+                        <!-- My Submissions Section -->
+                        <div class="content-section" id="submissions">
+                            <div class="dashboard-subtitle">My Submissions</div>
+                            <div class="table-container">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Assignment</th>
+                                            <th>Course</th>
+                                            <th>Submitted</th>
+                                            <th>Status</th>
+                                            <th>AI Detection</th>
+                                            <th>Grade</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="submissionsTable">
+                                        <!-- Submissions will be populated by JavaScript -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        
+                        <!-- Grades & Feedback Section -->
+                        <div class="content-section" id="grades">
+                            <div class="dashboard-subtitle">Grades & Feedback</div>
+                            <div class="table-container">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Course</th>
+                                            <th>Assignment</th>
+                                            <th>Grade</th>
+                                            <th>Feedback</th>
+                                            <th>Submitted</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="gradesTable">
+                                        <!-- Grades will be populated by JavaScript -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Submission Modal -->
+    <div class="modal" id="submissionModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Submit Assignment</h2>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div id="submissionForm">
+                <div class="form-group">
+                    <label for="submissionContent">Your Submission</label>
+                    <textarea id="submissionContent" placeholder="Enter your assignment submission here..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="submissionFile">Upload File (Optional)</label>
+                    <input type="file" id="submissionFile">
+                </div>
+                <button class="btn" id="submitAssignmentBtn">Submit Assignment</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // API Base URL
+        const API_BASE = '/api';
+
+        // DOM Elements
+        const dashboardScreen = document.getElementById('dashboardScreen');
+        const navItems = document.querySelectorAll('.nav-item');
+        const contentSections = document.querySelectorAll('.content-section');
+        const assignmentsGrid = document.getElementById('assignmentsGrid');
+        const submissionsTable = document.getElementById('submissionsTable');
+        const gradesTable = document.getElementById('gradesTable');
+        const submissionModal = document.getElementById('submissionModal');
+        const modalClose = document.querySelector('.modal-close');
+        const submitAssignmentBtn = document.getElementById('submitAssignmentBtn');
+        const logoutBtn = document.getElementById('logoutBtn');
+
+        // Data Models
+        let assignments = [];
+        let submissions = [];
+        let courses = [];
+        let currentStudent = {
+            id: 2,
+            name: "Student User",
+            email: "student@gala.edu"
+        };
+        let currentAssignmentId = null;
+
+        // Initialize the application
+        function initApp() {
+            // Navigation
+            navItems.forEach(item => {
+                if (item.id !== 'logoutBtn') {
+                    item.addEventListener('click', function() {
+                        const target = this.getAttribute('data-target');
+                        navItems.forEach(nav => nav.classList.remove('active'));
+                        this.classList.add('active');
+                        contentSections.forEach(section => section.classList.remove('active'));
+                        document.getElementById(target).classList.add('active');
+                        
+                        // Update specific sections if needed
+                        if (target === 'assignments') loadAssignments();
+                        if (target === 'submissions') loadSubmissions();
+                        if (target === 'grades') loadGrades();
+                    });
+                }
+            });
+
+            // Modal close
+            modalClose.addEventListener('click', function() {
+                submissionModal.style.display = 'none';
+            });
+
+            // Submit assignment
+            submitAssignmentBtn.addEventListener('click', submitAssignment);
+
+           // Logout
+logoutBtn.addEventListener('click', function() {
+    window.location.href = '/';  // Redirect to main login page
+});
+
+            // Load initial data
+            loadDashboardData();
+        }
+
+        /// Load data from backend
+async function loadDashboardData() {
+    try {
+        // Load courses
+        const coursesResponse = await fetch(`${API_BASE}/courses`);
+        if (coursesResponse.ok) {
+            courses = await coursesResponse.json();
+        } else {
+            console.error('Failed to load courses:', coursesResponse.status);
+            courses = [];
+        }
+        
+        // Load assignments using the student endpoint
+        const assignmentsResponse = await fetch(`${API_BASE}/student/assignments`);
+        if (assignmentsResponse.ok) {
+            assignments = await assignmentsResponse.json();
+        } else {
+            console.error('Failed to load assignments:', assignmentsResponse.status);
+            assignments = [];
+        }
+        
+        // Load submissions for current student
+        const submissionsResponse = await fetch(`${API_BASE}/student/submissions`);
+        if (submissionsResponse.ok) {
+            submissions = await submissionsResponse.json();
+        } else {
+            console.error('Failed to load submissions:', submissionsResponse.status);
+            submissions = [];
+        }
+        
+        loadAssignments();
+    } catch (error) {
+        console.error('Error loading dashboard data:', error);
+        // Fallback to sample data if API fails
+        loadSampleData();
+    }
+}
+
+        // Fallback sample data
+function loadSampleData() {
+    console.log("Loading sample data...");
+    
+    const currentYear = new Date().getFullYear();
+    const nextYear = currentYear + 1;
+    
+    courses = [
+        { id: 1, name: "Introduction to Computer Science", code: "CS101" },
+        { id: 2, name: "Data Structures and Algorithms", code: "CS201" },
+        { id: 3, name: "Artificial Intelligence", code: "CS401" }
+    ];
+
+    // Create assignments with future due dates
+    assignments = [
+        { 
+            id: 1, 
+            course_id: 1, 
+            title: "Current Programming Assignment", 
+            description: "Basic programming concepts and exercises", 
+            due_date: `${nextYear}-01-30T23:59:00`, 
+            max_points: 100,
+            ai_detection_enabled: true
+        },
+        { 
+            id: 2, 
+            course_id: 2, 
+            title: "Data Structures Project", 
+            description: "Implement and analyze data structures", 
+            due_date: `${nextYear}-02-15T23:59:00`, 
+            max_points: 100,
+            ai_detection_enabled: true
+        },
+        { 
+            id: 3, 
+            course_id: 3, 
+            title: "AI Research Paper", 
+            description: "Research current trends in AI", 
+            due_date: `${nextYear}-03-01T23:59:00`, 
+            max_points: 100,
+            ai_detection_enabled: true
+        }
+    ];
+
+    submissions = [];
+
+    loadAssignments();
+}
+
+        // Load and display assignments
+        function loadAssignments() {
+            assignmentsGrid.innerHTML = '';
+            
+            if (assignments.length === 0) {
+                assignmentsGrid.innerHTML = '<p>No assignments available.</p>';
+                return;
+            }
+
+            assignments.forEach(assignment => {
+                const course = courses.find(c => c.id === assignment.course_id);
+                const submission = submissions.find(s => s.assignment_id === assignment.id);
+                const dueDate = new Date(assignment.due_date);
+                const now = new Date();
+                const isOverdue = dueDate < now;
+                const isSubmitted = !!submission;
+                
+                const card = document.createElement('div');
+                card.className = `card ${isOverdue && !isSubmitted ? 'overdue' : ''}`;
+                
+                card.innerHTML = `
+                    <div class="card-header">
+                        <h3>${assignment.title}</h3>
+                        <div class="status-badge ${isSubmitted ? 'status-submitted' : isOverdue ? 'status-overdue' : 'status-pending'}">
+                            ${isSubmitted ? 'Submitted' : isOverdue ? 'Overdue' : 'Pending'}
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <p><strong>Course:</strong> ${course ? course.code : 'Unknown'}</p>
+                        <p><strong>Description:</strong> ${assignment.description}</p>
+                        <p><strong>Points:</strong> ${assignment.max_points}</p>
+                        <p><strong>Due Date:</strong> ${formatDateTime(assignment.due_date)}</p>
+                        ${assignment.ai_detection_enabled ? '<p><i class="fas fa-robot" style="color: var(--accent);"></i> AI Detection Enabled</p>' : ''}
+                    </div>
+                    <div class="card-footer">
+                        ${!isSubmitted ? 
+                            `<button class="btn submit-btn" data-id="${assignment.id}">
+                                ${isOverdue ? 'Submit Late' : 'Submit'}
+                            </button>` :
+                            `<button class="btn view-btn" data-id="${assignment.id}">
+                                View Submission
+                            </button>`
+                        }
+                    </div>
+                `;
+                
+                assignmentsGrid.appendChild(card);
+            });
+
+            // Add event listeners for buttons
+            document.querySelectorAll('.submit-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const assignmentId = parseInt(this.getAttribute('data-id'));
+                    openSubmissionModal(assignmentId);
+                });
+            });
+
+            document.querySelectorAll('.view-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const assignmentId = parseInt(this.getAttribute('data-id'));
+                    viewSubmission(assignmentId);
+                });
+            });
+        }
+
+        // Load and display submissions
+        function loadSubmissions() {
+            submissionsTable.innerHTML = '';
+            
+            if (submissions.length === 0) {
+                submissionsTable.innerHTML = `
+                    <tr>
+                        <td colspan="7" style="text-align: center;">No submissions yet</td>
+                    </tr>
+                `;
+                return;
+            }
+
+            submissions.forEach(submission => {
+                const assignment = assignments.find(a => a.id === submission.assignment_id);
+                const course = courses.find(c => c.id === assignment.course_id);
+                const aiStatus = submission.ai_probability >= 70 ? 
+                    `<span style="color: var(--warning);">${submission.ai_probability}% AI Detected</span>` : 
+                    `<span style="color: var(--success);">Original (${submission.ai_probability}%)</span>`;
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${assignment.title}</td>
+                    <td>${course ? course.code : 'Unknown'}</td>
+                    <td>${formatDateTime(submission.submitted_at)}</td>
+                    <td>
+                        <span class="status-badge status-submitted">Submitted</span>
+                    </td>
+                    <td>${aiStatus}</td>
+                    <td>${submission.grade !== null ? submission.grade + '/' + assignment.max_points : 'Not graded'}</td>
+                    <td>
+                        <button class="btn view-submission" data-id="${submission.id}">View</button>
+                    </td>
+                `;
+                submissionsTable.appendChild(row);
+            });
+
+            // Add event listeners for view buttons
+            document.querySelectorAll('.view-submission').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const submissionId = parseInt(this.getAttribute('data-id'));
+                    viewSubmissionDetails(submissionId);
+                });
+            });
+        }
+
+        // Load and display grades
+        function loadGrades() {
+            gradesTable.innerHTML = '';
+            
+            const gradedSubmissions = submissions.filter(s => s.grade !== null);
+            
+            if (gradedSubmissions.length === 0) {
+                gradesTable.innerHTML = `
+                    <tr>
+                        <td colspan="5" style="text-align: center;">No grades available yet</td>
+                    </tr>
+                `;
+                return;
+            }
+
+            gradedSubmissions.forEach(submission => {
+                const assignment = assignments.find(a => a.id === submission.assignment_id);
+                const course = courses.find(c => c.id === assignment.course_id);
+                const percentage = (submission.grade / assignment.max_points) * 100;
+                const gradeClass = getGradeClass(percentage);
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${course ? course.code : 'Unknown'}</td>
+                    <td>${assignment.title}</td>
+                    <td class="${gradeClass}">${submission.grade}/${assignment.max_points} (${percentage.toFixed(1)}%)</td>
+                    <td>${submission.feedback || 'No feedback provided'}</td>
+                    <td>${formatDateTime(submission.submitted_at)}</td>
+                `;
+                gradesTable.appendChild(row);
+            });
+        }
+
+        // Open submission modal
+        function openSubmissionModal(assignmentId) {
+            currentAssignmentId = assignmentId;
+            document.getElementById('submissionContent').value = '';
+            document.getElementById('submissionFile').value = '';
+            submissionModal.style.display = 'flex';
+        }
+
+        
+        // Submit assignment
+async function submitAssignment() {
+    const content = document.getElementById('submissionContent').value;
+    
+    if (!content.trim()) {
+        alert('Please enter your submission content');
+        return;
+    }
+
+    // Show loading state
+    const submitBtn = document.getElementById('submitAssignmentBtn');
+    const originalText = submitBtn.textContent;
+    submitBtn.textContent = 'Submitting...';
+    submitBtn.disabled = true;
+
+    try {
+        const submissionData = {
+            assignment_id: parseInt(currentAssignmentId),
+            student_name: currentStudent.name,
+            student_email: currentStudent.email,
+            content: content
+        };
+
+        console.log('Submitting assignment:', submissionData);
+
+        const response = await fetch(`${API_BASE}/submissions`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(submissionData)
+        });
+
+        console.log('Response status:', response.status, response.statusText);
+
+        if (response.ok) {
+            const newSubmission = await response.json();
+            console.log('Submission successful:', newSubmission);
+            
+            // Add to submissions array
+            submissions.push(newSubmission);
+            
+            // Close modal and refresh views
+            submissionModal.style.display = 'none';
+            document.getElementById('submissionContent').value = ''; // Clear form
+            
+            // Refresh the views
+            await loadAssignments();
+            await loadSubmissions();
+            
+            alert('Assignment submitted successfully!');
+        } else {
+            let errorMessage = `Server error: ${response.status} ${response.statusText}`;
+            try {
+                const errorText = await response.text();
+                console.log('Error response text:', errorText);
+                try {
+                    const errorData = JSON.parse(errorText);
+                    errorMessage = errorData.error || errorMessage;
+                } catch {
+                    errorMessage = errorText || errorMessage;
+                }
+            } catch (e) {
+                console.log('Could not read error response');
+            }
+            alert(`Error submitting assignment: ${errorMessage}`);
+        }
+    } catch (error) {
+        console.error('Network error submitting assignment:', error);
+        alert('Network error: Could not connect to server. Please check if the server is running and try again.');
+    } finally {
+        // Reset button state
+        submitBtn.textContent = originalText;
+        submitBtn.disabled = false;
+    }
+}
+
+        // View submission details
+        function viewSubmission(assignmentId) {
+            const submission = submissions.find(s => s.assignment_id === assignmentId);
+            const assignment = assignments.find(a => a.id === assignmentId);
+            
+            if (submission) {
+                alert(`Submission for: ${assignment.title}\n\nSubmitted: ${formatDateTime(submission.submitted_at)}\n\nYour Submission:\n${submission.content}\n\n${submission.grade !== null ? `Grade: ${submission.grade}/${assignment.max_points}` : 'Not graded yet'}`);
+            }
+        }
+
+        // View submission details with AI analysis
+        function viewSubmissionDetails(submissionId) {
+            const submission = submissions.find(s => s.id === submissionId);
+            const assignment = assignments.find(a => a.id === submission.assignment_id);
+            
+            let message = `Assignment: ${assignment.title}\n\n`;
+            message += `Submitted: ${formatDateTime(submission.submitted_at)}\n\n`;
+            message += `Your Submission:\n${submission.content}\n\n`;
+            
+            if (submission.grade !== null) {
+                message += `Grade: ${submission.grade}/${assignment.max_points}\n`;
+                message += `Feedback: ${submission.feedback || 'No feedback provided'}\n\n`;
+            }
+            
+            message += `AI Detection Analysis: ${submission.ai_probability}% probability\n`;
+            message += submission.ai_probability >= 70 ? 
+                'Status: AI-Assisted Content Detected' : 
+                'Status: Likely Original Work';
+                
+            alert(message);
+        }
+
+        // Utility functions
+        function formatDateTime(dateTimeString) {
+            const options = { 
+                year: 'numeric', 
+                month: 'short', 
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            };
+            return new Date(dateTimeString).toLocaleDateString(undefined, options);
+        }
+
+        function getGradeClass(percentage) {
+            if (percentage >= 90) return 'grade-excellent';
+            if (percentage >= 80) return 'grade-good';
+            if (percentage >= 70) return 'grade-average';
+            if (percentage >= 60) return 'grade-poor';
+            return 'grade-fail';
+        }
+
+        // Initialize the application when the page loads
+        window.onload = function() {
+            initApp();
+        };
+    </script>
+</body>
+</html>

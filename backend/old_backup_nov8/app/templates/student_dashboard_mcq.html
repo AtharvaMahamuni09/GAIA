@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard - GAIA Platform</title>
+    <style>
+        /* [Keep all the existing CSS styles from the clean version] */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 280px;
+            background: #2c3e50;
+            color: white;
+            padding: 20px 0;
+        }
+
+        .sidebar-header {
+            padding: 0 20px 20px;
+            border-bottom: 1px solid #34495e;
+        }
+
+        .sidebar-header h1 {
+            font-size: 20px;
+            margin-bottom: 5px;
+        }
+
+        .sidebar-header .user-info {
+            font-size: 14px;
+            color: #bdc3c7;
+        }
+
+        .nav-section {
+            margin: 25px 0;
+        }
+
+        .nav-section h3 {
+            font-size: 14px;
+            text-transform: uppercase;
+            color: #95a5a6;
+            padding: 0 20px;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .nav-links {
+            list-style: none;
+        }
+
+        .nav-links li {
+            padding: 12px 20px;
+            cursor: pointer;
+            transition: background 0.3s;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .nav-links li:hover {
+            background: #34495e;
+        }
+
+        .nav-links li.active {
+            background: #3498db;
+            border-left: 4px solid #2980b9;
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #2c3e50;
+            font-size: 28px;
+        }
+
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logout-btn {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .section {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 25px;
+            overflow: hidden;
+        }
+
+        .section-header {
+            background: #ecf0f1;
+            padding: 15px 20px;
+            border-bottom: 1px solid #bdc3c7;
+        }
+
+        .section-header h2 {
+            color: #2c3e50;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .section-content {
+            padding: 20px;
+        }
+
+        .assignment-item {
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            border-left: 4px solid #3498db;
+        }
+
+        .assignment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 10px;
+        }
+
+        .assignment-title {
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 15px;
+        }
+
+        .assignment-type {
+            background: #3498db;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .assignment-type.mcq {
+            background: #9b59b6;
+        }
+
+        .assignment-description {
+            color: #7f8c8d;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .assignment-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+            color: #7f8c8d;
+        }
+
+        /* MCQ Test Styles */
+        .mcq-test {
+            margin-top: 15px;
+            padding: 15px;
+            background: #e8f4fd;
+            border-radius: 4px;
+        }
+
+        .mcq-question {
+            margin-bottom: 15px;
+            padding: 10px;
+            background: white;
+            border-radius: 4px;
+        }
+
+        .mcq-question p {
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .mcq-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .mcq-option {
+            display: flex;
+            align-items: center;
+            padding: 8px;
+            background: #f8f9fa;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .mcq-option input {
+            margin-right: 8px;
+        }
+
+        .mcq-option:hover {
+            background: #e9ecef;
+        }
+
+        .submit-btn {
+            background: #27ae60;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+
+        .submit-btn:hover {
+            background: #219653;
+        }
+
+        .essay-form {
+            margin-top: 10px;
+        }
+
+        .essay-form textarea {
+            width: 100%;
+            height: 100px;
+            padding: 8px;
+            border: 1px solid #bdc3c7;
+            border-radius: 4px;
+            margin-bottom: 8px;
+            resize: vertical;
+        }
+
+        .no-data {
+            text-align: center;
+            color: #7f8c8d;
+            padding: 40px;
+            font-style: italic;
+        }
+
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .action-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .action-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .action-card h3 {
+            font-size: 14px;
+            color: #2c3e50;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h1>GAIA Platform</h1>
+                <div class="user-info">
+                    <strong>User:</strong> {{ request.cookies.get("user_email", "Student") }}<br>
+                    <strong>Role:</strong> Student
+                </div>
+            </div>
+
+            <div class="nav-section">
+                <h3>Navigation</h3>
+                <ul class="nav-links">
+                    <li class="active">📊 Dashboard</li>
+                    <li>📚 My Courses</li>
+                    <li>📝 Assignments</li>
+                    <li>📊 Grades</li>
+                    <li>📅 Calendar</li>
+                    <li>💬 Messages</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="header">
+                <h1>Student Dashboard</h1>
+                <div class="user-menu">
+                    <span>Welcome, {{ request.cookies.get("user_email", "Student") }}</span>
+                    <a href="/logout" class="logout-btn">Logout</a>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="quick-actions">
+                <div class="action-card" onclick="location.href='#assignments'">
+                    <div>📝</div>
+                    <h3>View Assignments</h3>
+                </div>
+                <div class="action-card" onclick="location.href='#submissions'">
+                    <div>📊</div>
+                    <h3>My Submissions</h3>
+                </div>
+                <div class="action-card">
+                    <div>📅</div>
+                    <h3>Upcoming Deadlines</h3>
+                </div>
+                <div class="action-card">
+                    <div>💬</div>
+                    <h3>Feedback</h3>
+                </div>
+            </div>
+
+            <!-- Available Assignments Section -->
+            <div class="section" id="assignments">
+                <div class="section-header">
+                    <h2>Available Assignments</h2>
+                </div>
+                <div class="section-content">
+                    {% if assignments %}
+                        {% for assignment in assignments %}
+                        <div class="assignment-item">
+                            <div class="assignment-header">
+                                <div class="assignment-title">{{ assignment.title }}</div>
+                                <div class="assignment-type {{ assignment.assignment_type }}">
+                                    {{ assignment.assignment_type | upper }}
+                                </div>
+                            </div>
+                            <div class="assignment-description">
+                                {{ assignment.description }}
+                            </div>
+                            <div class="assignment-meta">
+                                <span>Passing Grade: {{ assignment.passing_grade }}%</span>
+                                <span>Created: {{ assignment.created_at[:10] if assignment.created_at else 'Recently' }}</span>
+                            </div>
+                            
+                            <!-- Submission Forms -->
+                            {% if assignment.assignment_type == 'mcq' %}
+                                <!-- MCQ Test Form -->
+                                <div class="mcq-test">
+                                    <form action="/assignments/{{ assignment.id }}/submit-mcq" method="post" id="mcq-form-{{ assignment.id }}">
+                                        <h4>MCQ Test - Select your answers:</h4>
+                                        {% if assignment.total_questions %}
+                                            {% for i in range(assignment.total_questions) %}
+                                            <div class="mcq-question">
+                                                <p>Question {{ i + 1 }}:</p>
+                                                <div class="mcq-options">
+                                                    <label class="mcq-option">
+                                                        <input type="radio" name="q_{{ i + 1 }}" value="A" required> A
+                                                    </label>
+                                                    <label class="mcq-option">
+                                                        <input type="radio" name="q_{{ i + 1 }}" value="B"> B
+                                                    </label>
+                                                    <label class="mcq-option">
+                                                        <input type="radio" name="q_{{ i + 1 }}" value="C"> C
+                                                    </label>
+                                                    <label class="mcq-option">
+                                                        <input type="radio" name="q_{{ i + 1 }}" value="D"> D
+                                                    </label>
+                                                </div>
+                                            </div>
+                                            {% endfor %}
+                                        {% else %}
+                                            <p>This MCQ test has {{ assignment.total_questions or 5 }} questions.</p>
+                                            {% for i in range(5) %}
+                                            <div class="mcq-question">
+                                                <p>Question {{ i + 1 }}:</p>
+                                                <div class="mcq-options">
+                                                    <label class="mcq-option">
+                                                        <input type="radio" name="q_{{ i + 1 }}" value="A" required> A
+                                                    </label>
+                                                    <label class="mcq-option">
+                                                        <input type="radio" name="q_{{ i + 1 }}" value="B"> B
+                                                    </label>
+                                                    <label class="mcq-option">
+                                                        <input type="radio" name="q_{{ i + 1 }}" value="C"> C
+                                                    </label>
+                                                    <label class="mcq-option">
+                                                        <input type="radio" name="q_{{ i + 1 }}" value="D"> D
+                                                    </label>
+                                                </div>
+                                            </div>
+                                            {% endfor %}
+                                        {% endif %}
+                                        <button type="submit" class="submit-btn" onclick="submitMCQ({{ assignment.id }})">Submit MCQ Test</button>
+                                    </form>
+                                </div>
+                            {% else %}
+                                <!-- Essay Submission Form -->
+                                <div class="essay-form">
+                                    <form action="/assignments/{{ assignment.id }}/submit" method="post">
+                                        <textarea name="answers" placeholder="Enter your essay answer here..." required></textarea>
+                                        <button type="submit" class="submit-btn">Submit Essay</button>
+                                    </form>
+                                </div>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="no-data">
+                            <p>No assignments available at the moment.</p>
+                            <p>Check back later or contact your professor.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- My Submissions Section -->
+            <div class="section" id="submissions">
+                <div class="section-header">
+                    <h2>My Submissions</h2>
+                </div>
+                <div class="section-content">
+                    {% if submissions %}
+                        {% for submission in submissions %}
+                        <div class="assignment-item">
+                            <div class="assignment-header">
+                                <div class="assignment-title">{{ submission.assignment_title }}</div>
+                                <div class="assignment-type">
+                                    {% if submission.mcq_total > 0 %}
+                                        MCQ - {{ submission.mcq_correct }}/{{ submission.mcq_total }}
+                                    {% else %}
+                                        ESSAY
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="assignment-meta">
+                                <span>
+                                    {% if submission.mcq_total > 0 %}
+                                        Score: {{ submission.mcq_correct }}/{{ submission.mcq_total }} 
+                                        ({{ submission.ai_grade }}%)
+                                    {% else %}
+                                        Grade: {{ submission.ai_grade }}%
+                                    {% endif %}
+                                </span>
+                                <span>Submitted: {{ submission.submitted_at[:16] if submission.submitted_at else 'Recently' }}</span>
+                            </div>
+                            {% if submission.ai_feedback %}
+                            <div class="assignment-description">
+                                <strong>Feedback:</strong> {{ submission.ai_feedback }}
+                            </div>
+                            {% endif %}
+                            {% if submission.mcq_result %}
+                            <div class="assignment-description">
+                                <strong>Result:</strong> 
+                                <span style="color: {% if submission.mcq_result == 'pass' %}#27ae60{% else %}#e74c3c{% endif %}; font-weight: bold;">
+                                    {{ submission.mcq_result | upper }}
+                                </span>
+                            </div>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="no-data">
+                            <p>No submissions yet.</p>
+                            <p>Submit your first assignment to see it here!</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function submitMCQ(assignmentId) {
+            const form = document.getElementById('mcq-form-' + assignmentId);
+            const button = form.querySelector('button');
+            button.innerHTML = '🔄 Grading...';
+            button.disabled = true;
+            
+            // Show loading state
+            setTimeout(() => {
+                window.location.reload();
+            }, 2000);
+        }
+
+        // Auto-refresh for real-time updates
+        setInterval(() => {
+            const pendingSubmissions = document.querySelectorAll('.assignment-item:not(.graded)');
+            if (pendingSubmissions.length > 0) {
+                console.log('Auto-refreshing for updates...');
+                window.location.reload();
+            }
+        }, 3000);
+    </script>
+</body>
+</html>
