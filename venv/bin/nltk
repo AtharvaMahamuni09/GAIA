@@ -1,9 +1,0 @@
-#!/bin/sh
-'''exec' "/Users/anaganirakesh/Documents/Fall2025 Subjects/CS-6030-120 - Generative AI/GenAIFinalProject/GAIA-Generative-AI-for-Automated-Assessment-in-Education-AWS-Cloud-Deployment-/venv/bin/python" "$0" "$@"
-' '''
-import sys
-from nltk.cli import cli
-if __name__ == '__main__':
-    if sys.argv[0].endswith('.exe'):
-        sys.argv[0] = sys.argv[0][:-4]
-    sys.exit(cli())
