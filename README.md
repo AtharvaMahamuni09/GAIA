@@ -1,3 +1,188 @@
+# 🎓 GAIA — Generative AI for Automated Assessment in Education
+
+A cloud-ready assessment platform with a **FastAPI** backend and a **Streamlit** frontend.
+Teachers create courses and review submissions; students view assignments and submit work.
+
+---
+
+## 🚀 Quick Start
+
+**Requirements:** Python 3.9+
+
+```bash
+# 1. Clone and enter the project
+git clone https://github.com/AtharvaMahamuni09/GAIA.git
+cd GAIA
+
+# 2. Create a virtual environment
+python3 -m venv venv
+source venv/bin/activate        # Windows: venv\Scripts\activate
+
+# 3. Install dependencies
+pip install -r requirements.txt
+
+# 4. Create the database and load demo data
+cd backend
+python seed_data.py
+
+# 5. Start the backend (leave this terminal running)
+uvicorn app.main:app --reload --port 8000
+```
+
+Then in a **second terminal**:
+
+```bash
+cd GAIA
+source venv/bin/activate
+cd streamlit_app
+streamlit run app.py
+```
+
+### Local URLs
+
+| Service | URL |
+|---|---|
+| Streamlit frontend | http://localhost:8501 |
+| FastAPI backend | http://localhost:8000 |
+| Interactive API docs | http://localhost:8000/docs |
+
+### Demo accounts
+
+| Role | Email | Password |
+|---|---|---|
+| Teacher | `teacher@gaia.edu` | `demo123` |
+| Student | `student@gaia.edu` | `demo123` |
+
+---
+
+## 📁 Project Structure
+
+```
+GAIA/
+├── backend/
+│   ├── app/
+│   │   ├── main.py            # FastAPI entrypoint (CORS + routers)
+│   │   ├── auth.py            # Token creation and role dependencies
+│   │   ├── database.py        # SQLAlchemy engine and session
+│   │   ├── models.py          # ORM models (source of truth for schema)
+│   │   ├── routes/            # auth, teacher, student, ai endpoints
+│   │   ├── schemas/           # Pydantic response models
+│   │   ├── services/
+│   │   │   └── ai_service.py  # Detection, grading, question generation
+│   │   └── utils/
+│   ├── seed_data.py           # Rebuilds DB from models + demo data
+│   └── requirements.txt
+├── streamlit_app/
+│   └── app.py                 # Frontend (login, teacher/student dashboards)
+├── requirements.txt
+└── .env.example
+```
+
+---
+
+## 🔌 API Endpoints
+
+| Method | Endpoint | Auth | Description |
+|---|---|---|---|
+| POST | `/api/auth/register` | — | Create a teacher or student account |
+| POST | `/api/auth/login` | — | Log in, returns bearer token |
+| GET | `/api/auth/me` | Any | Current user info |
+| GET | `/api/teacher/dashboard/stats` | Teacher | Course/assignment/submission counts |
+| GET | `/api/teacher/courses` | Teacher | List own courses |
+| POST | `/api/teacher/courses` | Teacher | Create a course |
+| GET | `/api/teacher/submissions` | Teacher | Submissions across own courses |
+| GET | `/api/student/courses` | Student | Enrolled courses |
+| GET | `/api/student/assignments` | Student | Assignments with submission status |
+| GET | `/api/student/submissions` | Student | Own submissions |
+| POST | `/api/student/submissions` | Student | Submit an assignment (auto-graded) |
+| GET | `/api/teacher/assignments` | Teacher | List assignments |
+| POST | `/api/teacher/assignments` | Teacher | Create an assignment |
+| GET | `/api/ai/health` | — | Which AI mode is active |
+| POST | `/api/ai/detect` | Any | Estimate AI-generated likelihood |
+| POST | `/api/ai/grade` | Teacher | Grade arbitrary text |
+| POST | `/api/ai/generate-questions` | Teacher | Generate quiz questions |
+| POST | `/api/ai/submissions/{id}/grade` | Teacher | Re-grade a submission |
+| GET | `/api/health` | — | Health check |
+
+---
+
+## 🔐 Configuration
+
+Secrets are **not** committed. Copy the template and fill in your own values:
+
+```bash
+cp .env.example backend/.env
+```
+
+`backend/.env` is listed in `.gitignore`.
+
+Without a key the platform still works end to end — AI features fall back to
+local heuristic analysis and label their output accordingly.
+
+---
+
+## 🤖 AI Features
+
+All three AI features run in one of two modes, chosen automatically:
+
+| Mode | When | Behaviour |
+|---|---|---|
+| **OpenAI** | `OPENAI_API_KEY` is set in `backend/.env` | Real model calls for grading, detection, and question generation |
+| **Heuristic** | No key configured, or the API call fails | Local analysis — no network, no cost, fully deterministic |
+
+The active mode is printed at startup and exposed at `GET /api/ai/health`.
+
+### AI content detection
+
+The heuristic detector measures real linguistic signals rather than guessing:
+
+- **Sentence-length variance** — human writing is "bursty"; LLM prose is uniform
+- **AI-typical phrasing** — "delve into", "it is important to note", "furthermore"
+- **Contraction rate** — their absence in long text is a mild signal
+- **Lexical diversity** — only applied past 100 words, since type-token ratio
+  falls with length and short samples score high regardless of author
+
+Indicative results on the heuristic path:
+
+| Sample | Score |
+|---|---|
+| Long LLM-style prose | ~70% |
+| Long human-style prose | ~5% |
+| Short text (<20 words) | Not scored — flagged low confidence |
+
+> **Detection is probabilistic, not proof.** Scores are indicators to prompt a
+> manual review, never grounds for an accusation on their own. Every detection
+> response carries this disclaimer in its payload.
+
+### Auto-grading
+
+Submissions are graded automatically on submit. The heuristic path scores four
+weighted criteria and returns a breakdown:
+
+| Criterion | Weight | Measures |
+|---|---|---|
+| Depth | 40 | Substantive development of the topic |
+| Structure | 25 | Paragraphing and sentence variety |
+| Evidence | 20 | Examples and explicit reasoning markers |
+| Relevance | 15 | Vocabulary overlap with the assignment prompt |
+
+### Question generation
+
+Produces multiple-choice questions with plausible distractors and explanations.
+Passing `assignment_id` saves them to that assignment's `quiz_data`.
+
+---
+
+## 🗺️ Roadmap
+
+- Grade override and manual review UI for teachers
+- Quiz-taking flow for students against generated questions
+- Persist detection signals per submission for auditability
+
+---
+
+## 📄 Project Report
+
 📑 Table of Contents
 
 Abstract

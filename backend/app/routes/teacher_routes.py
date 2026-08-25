@@ -152,9 +152,96 @@ async def get_teacher_submissions(
                 "ai_score": submission.ai_score,
                 "ai_feedback": submission.ai_feedback,
                 "ai_tool_detected": submission.ai_tool_detected,
+                "ai_confidence": submission.ai_confidence,
                 "content_preview": (submission.content[:100] + "...") if submission.content else "No content"
             })
         
         return result
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Error fetching submissions: {str(e)}")
+
+@router.get("/assignments")
+async def get_teacher_assignments(
+    current_user: dict = Depends(get_current_teacher),
+    db: Session = Depends(get_db)
+):
+    """List all assignments across the teacher's courses."""
+    try:
+        courses = db.query(Course).filter(Course.teacher_id == current_user["id"]).all()
+        course_map = {c.id: c.name for c in courses}
+
+        assignments = db.query(Assignment).filter(
+            Assignment.course_id.in_(list(course_map.keys()))
+        ).all()
+
+        return [
+            {
+                "id": a.id,
+                "title": a.title,
+                "description": a.description,
+                "course_id": a.course_id,
+                "course_name": course_map.get(a.course_id, "Unknown"),
+                "assignment_type": a.assignment_type,
+                "due_date": a.due_date.isoformat() if a.due_date else None,
+                "question_count": len(a.quiz_data) if a.quiz_data else 0,
+                "submission_count": db.query(Submission).filter(
+                    Submission.assignment_id == a.id
+                ).count(),
+            }
+            for a in assignments
+        ]
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error fetching assignments: {str(e)}")
+
+
+@router.post("/assignments")
+async def create_assignment(
+    assignment_data: AssignmentCreate,
+    current_user: dict = Depends(get_current_teacher),
+    db: Session = Depends(get_db)
+):
+    """Create an assignment inside one of the teacher's courses."""
+    try:
+        course = db.query(Course).filter(
+            Course.id == assignment_data.course_id,
+            Course.teacher_id == current_user["id"],
+        ).first()
+        if not course:
+            raise HTTPException(status_code=404, detail="Course not found or not yours")
+
+        due = None
+        if assignment_data.due_date:
+            try:
+                due = datetime.fromisoformat(assignment_data.due_date)
+            except ValueError:
+                raise HTTPException(
+                    status_code=400,
+                    detail="due_date must be ISO format, e.g. 2026-09-30T23:59:00",
+                )
+
+        new_assignment = Assignment(
+            title=assignment_data.title,
+            description=assignment_data.description,
+            course_id=assignment_data.course_id,
+            teacher_id=current_user["id"],
+            assignment_type=assignment_data.assignment_type,
+            due_date=due,
+        )
+
+        db.add(new_assignment)
+        db.commit()
+        db.refresh(new_assignment)
+
+        return {
+            "message": "Assignment created successfully",
+            "assignment": {
+                "id": new_assignment.id,
+                "title": new_assignment.title,
+                "course_id": new_assignment.course_id,
+            },
+        }
+    except HTTPException:
+        raise
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=500, detail=f"Error creating assignment: {str(e)}")

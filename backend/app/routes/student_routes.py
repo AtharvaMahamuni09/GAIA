@@ -3,6 +3,7 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.models import Student, Course, Assignment, Submission, Enrollment, Teacher
 from app.auth import get_current_user, get_current_student
+from app.services import ai_service
 from pydantic import BaseModel
 from typing import List
 
@@ -132,19 +133,38 @@ async def create_submission(
         if existing_submission:
             raise HTTPException(status_code=400, detail="Already submitted this assignment")
         
+        # Run AI grading and detection at submission time.
+        grading = ai_service.grade_submission(
+            submission_data.content, assignment.description or "", 100
+        )
+        detection = ai_service.detect_ai_content(submission_data.content)
+
         new_submission = Submission(
             assignment_id=submission_data.assignment_id,
             student_id=current_user["id"],
-            content=submission_data.content
+            content=submission_data.content,
+            ai_score=grading["score"],
+            ai_feedback=grading["feedback"],
+            ai_confidence=detection["probability"],
+            ai_tool_detected=(
+                "likely AI-generated" if detection["probability"] >= 60 else None
+            ),
         )
-        
+
         db.add(new_submission)
         db.commit()
         db.refresh(new_submission)
-        
+
         return {
             "message": "Assignment submitted successfully",
-            "submission_id": new_submission.id
+            "submission_id": new_submission.id,
+            "score": grading["score"],
+            "feedback": grading["feedback"],
+            "grading_method": grading["method"],
+            "ai_detection": {
+                "probability": detection["probability"],
+                "confidence": detection["confidence"],
+            },
         }
     except HTTPException:
         raise

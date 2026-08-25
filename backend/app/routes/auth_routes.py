@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, Form
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from app.database import get_db
 from app.models import Teacher, Student
@@ -17,45 +17,6 @@ class UserRegister(BaseModel):
     email: str
     password: str
     role: str
-
-@router.post("/auth/login")
-async def login(
-    email: str = Form(...),
-    password: str = Form(...),
-    role: str = Form(...),
-    db: Session = Depends(get_db)
-):
-    """Login endpoint"""
-    print(f"🔐 Login attempt - Email: {email}, Role: {role}")
-    
-    if role == "teacher":
-        user = db.query(Teacher).filter(Teacher.email == email).first()
-    else:
-        user = db.query(Student).filter(Student.email == email).first()
-    
-    if not user:
-        print("❌ User not found")
-        raise HTTPException(status_code=401, detail="Invalid credentials")
-    
-    hashed_password = hash_password(password)
-    if user.password_hash != hashed_password:
-        print("❌ Password incorrect")
-        raise HTTPException(status_code=401, detail="Invalid credentials")
-    
-    token_data = {
-        "id": user.id,
-        "email": user.email,
-        "name": user.name,
-        "role": role
-    }
-    access_token = create_access_token(token_data)
-    
-    print(f"✅ Login successful for: {user.name}")
-    return {
-        "access_token": access_token,
-        "token_type": "bearer",
-        "user": token_data
-    }
 
 @router.post("/api/auth/login")
 async def json_login(user_data: UserLogin, db: Session = Depends(get_db)):
@@ -85,10 +46,6 @@ async def json_login(user_data: UserLogin, db: Session = Depends(get_db)):
         "token_type": "bearer",
         "user": token_data
     }
-
-@router.get("/auth/login")
-async def get_login():
-    return {"message": "Use POST to login"}
 
 @router.post("/api/auth/register")
 async def register(user_data: UserRegister, db: Session = Depends(get_db)):
