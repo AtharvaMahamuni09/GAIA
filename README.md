@@ -5,6 +5,22 @@ Teachers create courses and review submissions; students view assignments and su
 
 ---
 
+## Screenshots
+
+### Teacher dashboard
+![Teacher dashboard](docs/screenshots/teacher_dashboard.png)
+
+### Student dashboard with auto-graded submission
+![Student dashboard](docs/screenshots/graded_dashboard.png)
+
+### AI detection and question generation
+![AI tools](docs/screenshots/AI_tools.png)
+
+### Sign in
+![Sign in](docs/screenshots/main_page.png)
+
+---
+
 ## 🚀 Quick Start
 
 **Requirements:** Python 3.9+
